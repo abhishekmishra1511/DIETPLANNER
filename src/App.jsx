@@ -13,8 +13,17 @@ function App() {
     setLoading(true);
 
     try {
+      // Debug: Check if API key is loaded
+      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
+      console.log('API Key loaded:', apiKey ? 'Yes ✓' : 'No ✗');
+      console.log('API Key length:', apiKey?.length || 0);
+      
+      if (!apiKey) {
+        throw new Error('VITE_GROQ_API_KEY is not set. Please check your .env file and restart the dev server.');
+      }
+
       const groq = new Groq({
-        apiKey: import.meta.env.VITE_GROQ_API_KEY,
+        apiKey: apiKey,
         dangerouslyAllowBrowser: true,
       });
 
@@ -53,8 +62,9 @@ Provide:
           "No response received."
       );
     } catch (error) {
-      console.error(error);
-      setDietPlan("Error generating diet plan.");
+      console.error('Diet generation error:', error);
+      const errorMessage = error.message || 'Unknown error occurred';
+      setDietPlan(`Error generating diet plan: ${errorMessage}\n\nPlease check:\n1. Your .env file has VITE_GROQ_API_KEY set\n2. You restarted the dev server after adding the .env file\n3. Your API key is valid`);
     }
 
     setLoading(false);
